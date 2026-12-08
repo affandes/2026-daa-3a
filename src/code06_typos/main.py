@@ -24,7 +24,7 @@ def main():
         choice = input("Pilih menu: ").strip()
         if choice == "1":
             try:
-                result = validator.validate(input("Masukkan kata: "))
+                result = validator.valida1te(input("Masukkan kata: "))
             except ValueError as error:
                 print(error)
                 continue

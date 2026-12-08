@@ -1,4 +1,5 @@
 from time import perf_counter
+from code06_typos.dictionary_manager import DictionaryManager
 from code06_typos.levenshtein import Levenshtein
 
 class TypoValidator:
@@ -20,7 +21,10 @@ class TypoValidator:
         start = perf_counter()
         scored = [(Levenshtein.distance(word, candidate), candidate)
                   for candidate in self.dictionary.words]
-        scored.sort(key=lambda item: (item[0], item[1]))
+        scored = DictionaryManager.merge_sort(
+            scored,
+            key=lambda item: (item[0], item[1])
+        )
         suggestion_ms = (perf_counter() - start) * 1000
         return {"word": word, "valid": False, "lookup_ms": lookup_ms,
                 "suggestion_ms": suggestion_ms,

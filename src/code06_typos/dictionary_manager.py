@@ -8,12 +8,17 @@ class DictionaryManager:
         self.words = []
 
     def load(self):
+        unique_words = set()
+        
         if not self.path.exists():
             raise FileNotFoundError(f"File kamus tidak ditemukan: {self.path}")
-        with self.path.open(encoding="utf-8") as f:
-            self.words = sorted({line.strip().lower() for line in f if line.strip()})
-        if not self.words:
-            raise ValueError("Kamus kosong.")
+        with self.path.open(encoding="utf-8") as file:
+            for line in file:
+                word = line.strip().lower()
+                if word:
+                    unique_words.add(word)
+
+        self.words = self.merge_sort(list(unique_words))
         return self.words
 
     def linear_search(self, target):
@@ -46,3 +51,39 @@ class DictionaryManager:
             elapsed = perf_counter() - start
             results[name] = (elapsed * 1000, elapsed * 1000 / repetitions)
         return results
+
+    @staticmethod
+    def merge_sort(items, key=lambda value: value):
+        if len(items) <= 1:
+            return items[:]
+
+        middle = len(items) // 2
+
+        left = DictionaryManager.merge_sort(items[:middle], key)
+        right = DictionaryManager.merge_sort(items[middle:], key)
+
+        return DictionaryManager._merge(left, right, key)
+
+
+    @staticmethod
+    def _merge(left, right, key):
+        merged = []
+        i = j = 0
+
+        while i < len(left) and j < len(right):
+            if key(left[i]) <= key(right[j]):
+                merged.append(left[i])
+                i += 1
+            else:
+                merged.append(right[j])
+                j += 1
+
+        while i < len(left):
+            merged.append(left[i])
+            i += 1
+
+        while j < len(right):
+            merged.append(right[j])
+            j += 1
+
+        return merged
